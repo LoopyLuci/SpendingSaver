@@ -7,7 +7,9 @@ on:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
+    # Public repo: never run code from fork PRs on the self-hosted runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     defaults:
       run:
         working-directory: SpendingSaverAndroid
@@ -22,7 +24,9 @@ jobs:
         run: ./gradlew :app:assembleDebug :app:testDebugUnitTest --console=plain
 
   backend:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
+    # Public repo: never run code from fork PRs on the self-hosted runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     defaults:
       run:
         working-directory: spendingsaver-desktop/backend
@@ -47,7 +51,9 @@ jobs:
           python -m alembic upgrade head
 
   go-service:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
+    # Public repo: never run code from fork PRs on the self-hosted runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     defaults:
       run:
         working-directory: spendingsaver-desktop/go-service
@@ -60,7 +66,9 @@ jobs:
         run: go test -count=1 ./...
 
   desktop:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
+    # Public repo: never run code from fork PRs on the self-hosted runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     defaults:
       run:
         working-directory: spendingsaver-desktop/desktop
