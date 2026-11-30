@@ -21,12 +21,20 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
+def _has_table() -> bool:
+    return "categories" in sa.inspect(op.get_bind()).get_table_names()
+
+
 def _has_column() -> bool:
+    # A fresh database has no tables yet (the initial revision is empty and the app creates
+    # them at startup, already with this column), so a missing table counts as "nothing to do".
+    if not _has_table():
+        return False
     return "parent_id" in {c["name"] for c in sa.inspect(op.get_bind()).get_columns("categories")}
 
 
 def upgrade() -> None:
-    if not _has_column():
+    if _has_table() and not _has_column():
         with op.batch_alter_table("categories") as batch:
             batch.add_column(sa.Column("parent_id", sa.String(), nullable=True))
 
