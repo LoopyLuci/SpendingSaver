@@ -24,8 +24,8 @@ jobs:
           # Explicit packages: the default list includes the legacy "tools" package, which no longer
           # exists, and the sandbox image has no SDK preinstalled.
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
-      - name: Build debug APK and run unit tests
-        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest --console=plain
+      - name: Build debug APKs (both flavors) and run unit tests
+        run: ./gradlew :app:assembleUniversalDebug :app:assembleLegacyDebug :app:testUniversalDebugUnitTest :app:testLegacyDebugUnitTest --console=plain
 
   backend:
     runs-on: [self-hosted, Linux, X64]
