@@ -42,7 +42,7 @@ object AssistantEngine {
 
         return when {
             has(q, "help", "what can you") -> help()
-            has(q, "budget") -> budgets(data, money)
+            has(q, "budget") -> budgets(data, money, today)
             has(q, "balance", "net worth", "how much do i have", "total money") -> balance(data, money)
             has(q, "categories", "by category", "top categor", "where does my money", "where did my money") ->
                 topCategories(data, money, today, windowFor(q))
@@ -152,12 +152,12 @@ object AssistantEngine {
         return "${w.label.replaceFirstChar { it.uppercase() }}: income ${money(inc)}, spending ${money(out)}, net ${money(inc - out)}.$rate"
     }
 
-    private fun budgets(d: FinanceSnapshot, money: (Double) -> String): String {
+    private fun budgets(d: FinanceSnapshot, money: (Double) -> String, today: LocalDate): String {
         val live = d.budgets.filter { !it.deleted }
         if (live.isEmpty()) return "You have no budgets yet. Create one on the Budgets screen."
         val names = d.categories.associate { it.id to it.name }
         return "Budget status:\n" + live.joinToString("\n") { b ->
-            val spent = BudgetPeriod.spent(d.transactions, b.categoryId, b.period)
+            val spent = BudgetPeriod.spent(d.transactions, b.categoryId, b.period, today)
             val left = b.amount - spent
             val name = names[b.categoryId] ?: "Unknown"
             val state = if (left < 0) "over by ${money(-left)}" else "${money(left)} left"
